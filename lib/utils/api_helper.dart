@@ -2,11 +2,11 @@ import 'dart:developer';
 
 import 'package:dio/dio.dart';
 import 'api_response.dart';
+import 'environment_config.dart';
 
 class ApiHelper {
   static final Dio _dio = Dio(BaseOptions(
-    baseUrl:
-        'https://backend.staging.autographa.io/survey', // Added /api to base URL
+    baseUrl: EnvironmentConfig.baseUrl,
     connectTimeout: const Duration(seconds: 30),
     receiveTimeout: const Duration(seconds: 30),
     headers: {
@@ -17,21 +17,28 @@ class ApiHelper {
 
   static String get baseUrl => _dio.options.baseUrl;
 
+  /// Initialize interceptors for handling requests, responses, and errors
   static void initializeInterceptors() {
     _dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {
+        log('Request: ${options.method} ${options.baseUrl}${options.path}',
+            name: 'API');
         return handler.next(options);
       },
       onResponse: (response, handler) {
+        log('Response: ${response.statusCode}', name: 'API');
         return handler.next(response);
       },
       onError: (DioException e, handler) {
+        log('Error: ${e.message}', name: 'API');
         return handler.next(e);
       },
     ));
   }
 
-  static Future<ApiResponse<T>> get<T>(String endpoint) async {
+  static Future<ApiResponse<T>> get<T>(
+    String endpoint,
+  ) async {
     final url = endpoint.startsWith('/') ? endpoint : '/$endpoint';
     log('GET ${baseUrl + url}', name: 'API');
     try {
@@ -46,11 +53,14 @@ class ApiHelper {
     }
   }
 
-  static Future<ApiResponse<T>> post<T>(String endpoint, dynamic data) async {
+  static Future<ApiResponse<T>> post<T>(String endpoint,
+      [dynamic data ,Map<String, dynamic>? queryParameters]) async {
     final url = endpoint.startsWith('/') ? endpoint : '/$endpoint';
     log('POST ${baseUrl + url}, data: $data', name: 'API');
     try {
-      final response = await _dio.post(url, data: data);
+      final response = data == null
+          ? await _dio.post(url, queryParameters: queryParameters)
+          : await _dio.post(url, data: data);
 
       return ApiResponse.success(response.data);
     } on DioException catch (e) {

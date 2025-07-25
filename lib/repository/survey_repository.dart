@@ -1,4 +1,3 @@
-
 import '../model/model.dart';
 import '../utils/utlis.dart';
 
@@ -7,10 +6,21 @@ class SurveyRepository {
   factory SurveyRepository() => _instance;
   SurveyRepository._internal();
 
-// fetch survey by id
+  Future<ApiResponse<Survey>> duplicateSurvey(String id, String name) async {
+    final response = await ApiHelper.post<Map<String, dynamic>>(
+        duplicateSurveyById(id, name));
+    if (response.isSuccess && response.data != null) {
+     
+      return ApiResponse.success(Survey.fromJson(response.data!));
+      
+    }
+
+    return ApiResponse.error(response.error!);
+  }
 
   Future<ApiResponse<Survey>> getSurvey(String id) async {
-    final response = await ApiHelper.get<Map<String, dynamic>>("$epSurveyById/$id");
+    final response =
+        await ApiHelper.get<Map<String, dynamic>>("$epSurveyById/$id");
     if (response.isSuccess && response.data != null) {
       return ApiResponse.success(Survey.fromJson(response.data!));
     }
@@ -45,8 +55,8 @@ class SurveyRepository {
 
   // update survey
   Future<ApiResponse<NormalResponse>> updateSurvey(Survey survey) async {
-    final response = await ApiHelper.put<Map<String, dynamic>>(
-        epSurvey, survey.toJson());
+    final response =
+        await ApiHelper.put<Map<String, dynamic>>(epSurvey, survey.toJson());
     if (response.isSuccess && response.data != null) {
       return ApiResponse.success(NormalResponse(
         isSuccess: response.isSuccess,
@@ -55,8 +65,6 @@ class SurveyRepository {
     }
     return ApiResponse.error(response.error!);
   }
-
- 
 
   // delete survey
   Future<ApiResponse<NormalResponse>> deleteSurvey(String id) async {

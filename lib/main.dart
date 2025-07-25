@@ -1,3 +1,5 @@
+import 'package:ccbt_survey/provider/option_template_provider.dart';
+import 'package:ccbt_survey/utils/environment_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
@@ -7,6 +9,12 @@ import 'utils/routes.dart';
 void main() {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  
+  // Initialize environment configuration for production
+  EnvironmentConfig.initialize(
+    environment: Environment.development,
+  );
+  
   initializeApp();
   runApp(const MyApp());
 }
@@ -28,11 +36,11 @@ class MyApp extends StatelessWidget {
           ChangeNotifierProvider(create: (_) => ParticipantProvider()),
           ChangeNotifierProvider(create: (_) => ResponseProvider()),
           ChangeNotifierProvider(create: (_) => PersonProvider()),
-
+          ChangeNotifierProvider(create: (_) => OptionTemplateProvider()),
         ],
         child: MaterialApp(
           title: 'Autographa Survey Dashboard',
-          debugShowCheckedModeBanner: false,
+          debugShowCheckedModeBanner: EnvironmentConfig.isDevelopment,
           onGenerateRoute: (settings) {
             final route = settings.name;
             final builder = routes[route];

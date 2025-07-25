@@ -49,7 +49,7 @@ class _SurveyWidgetState extends State<SurveyWidget> {
                     foregroundColor:
                         Theme.of(context).colorScheme.onPrimaryContainer,
                   ),
-                )
+                ),
               ],
             ),
           ),
@@ -622,8 +622,39 @@ class _SurveyWidgetState extends State<SurveyWidget> {
                 .fetchAllParticipantsWithPagination()
           },
         ),
+        PopupMenuItem(
+          value: 'duplicate',
+          child: Text('Duplicate'),
+          onTap: () => _showDuplicateConfirmation(context, survey),
+        ),
       ],
       onSelected: (value) {},
+    );
+  }
+
+  Future<void> _showDuplicateConfirmation(BuildContext context, Survey survey) {
+    return showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Duplicate Survey'),
+        content: const Text('Are you sure you want to duplicate this survey?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () {
+              context.read<SurveyProvider>().duplicateSurvey(
+                  survey.id.toString(),
+                  "${survey.survey} (Copy ${DateTime.now().microsecondsSinceEpoch})");
+              Navigator.pop(context);
+            },
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            child: const Text('Duplicate'),
+          ),
+        ],
+      ),
     );
   }
 }

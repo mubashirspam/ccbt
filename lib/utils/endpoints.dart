@@ -3,6 +3,7 @@ const String epSurvey = '/Survey';
 const String epSurveyDelete = '/Survey/Delete';
 const String epSurveyById = '/Survey';
 const String epSurveyPage = '/Survey/Page';
+const String epSurveyDuplicate = '/Survey/Duplicate';
 
 const String epSurveyPageSort =
     '/Survey/Page'; // Add /{page}/Sort/{sortField}/Direction/{direction}
@@ -97,6 +98,7 @@ const String epAnswerOptionTemplateItemPageSort =
     '/AnswerOptionTemplateItem/Page'; // Add /{page}/Sort/{sortField}/Direction/{direction}
 
 // Helper methods for constructing URLs with parameters
+String duplicateSurveyById(String surveyId, String name) => '$epSurvey/Duplicate/$surveyId?name=$name';
 String createAnswerOptionFromTemplate(String templateId, String questionId) => '$epAnswerOption/$templateId/ToQuestion/$questionId';
 String getByIdUrl(String base, String id) => '$base/$id';
 String getDeleteUrl(String base, String id) => '$base/$id';

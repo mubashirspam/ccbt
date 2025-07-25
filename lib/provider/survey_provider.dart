@@ -11,11 +11,13 @@ class SurveyProvider extends ChangeNotifier {
   ApiResponse<List<Survey>> _allSurveysResponse = ApiResponse.idle();
 
   ApiResponse<NormalResponse> _currentSurveyResponse = ApiResponse.idle();
+  ApiResponse<Survey> _duplicateSurveyResponse = ApiResponse.idle();
 
   ApiResponse<Survey> get surveyResponse => _surveyResponse;
   ApiResponse<List<Survey>> get allSurveysResponse => _allSurveysResponse;
   ApiResponse<NormalResponse> get currentSurveyResponse =>
       _currentSurveyResponse;
+  ApiResponse<Survey> get duplicateSurveyResponse => _duplicateSurveyResponse;
   Survey? get currentSurvey => _surveyResponse.data;
 
   int _selectedSurveyId = 0;
@@ -30,6 +32,14 @@ class SurveyProvider extends ChangeNotifier {
     _surveyResponse = ApiResponse.loading();
     notifyListeners();
     _surveyResponse = await _repository.getSurvey(surveyId);
+    notifyListeners();
+  }
+
+  Future<void> duplicateSurvey(String surveyId, String name) async {
+    _duplicateSurveyResponse = ApiResponse.loading();
+    notifyListeners();
+    _duplicateSurveyResponse = await _repository.duplicateSurvey(surveyId, name);
+    fetchAllSurveys(isRefresh: true);
     notifyListeners();
   }
 

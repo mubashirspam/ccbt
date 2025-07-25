@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../utils/environment_config.dart';
+import '../templates/template_screen.dart';
 import '../users/user_management_screen.dart';
 import 'survey_widget.dart';
 import 'question_widget.dart';
@@ -6,7 +8,6 @@ import 'options_widget.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
-
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
@@ -16,12 +17,12 @@ class _HomeScreenState extends State<HomeScreen> {
   final List<Widget> _screens = [
     const HomeContent(),
     const UserManagementScreen(),
+    const TemplateScreen(),
   ];
-
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: _screens.length,
       child: Scaffold(
           body: Column(
         children: [
@@ -47,6 +48,20 @@ class _HomeScreenState extends State<HomeScreen> {
                         style: const TextStyle(
                             fontSize: 18, fontWeight: FontWeight.bold),
                       ),
+                      if (EnvironmentConfig.environment ==
+                          Environment.development)
+                        Chip(
+                            backgroundColor: Colors.red,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(50),
+                                side: BorderSide.none),
+                            label: Text(
+                              "DEV MODE",
+                              style: const TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold),
+                            ))
                     ],
                   ),
                 ),
@@ -64,7 +79,11 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 2, vertical: 0),
                     labelStyle: const TextStyle(color: Colors.white),
-                    tabs: [Tab(text: 'Home'), Tab(text: 'Users')],
+                    tabs: [
+                      Tab(text: 'Home'),
+                      Tab(text: 'Users'),
+                      Tab(text: "Templates")
+                    ],
                     onTap: (int index) {
                       setState(() {
                         _selectedIndex = index;
