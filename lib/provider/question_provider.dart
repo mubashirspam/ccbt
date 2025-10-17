@@ -25,16 +25,13 @@ class QuestionProvider extends ChangeNotifier {
   Question? get currentQuestion => _questionResponse.data;
 
   QuestionModel? get selectedQuestion {
-    // Check if data exists
     final questions = _questionsBySurveyResponse.data;
     if (questions == null) return null;
 
-    // Search top-level questions
     try {
       return questions
           .firstWhere((question) => question.id == _selectedQuestionId);
     } on StateError {
-      // Search all nested levels using a recursive helper
       for (final question in questions) {
         final found = _findQuestionInHierarchy(question);
         if (found != null) return found;
@@ -46,10 +43,8 @@ class QuestionProvider extends ChangeNotifier {
 
 // Helper method to search question hierarchy
   QuestionModel? _findQuestionInHierarchy(QuestionModel question) {
-    // Check current question
     if (question.id == _selectedQuestionId) return question;
 
-    // Check children recursively
     if (question.children != null) {
       for (final child in question.children!) {
         final found = _findQuestionInHierarchy(child);
@@ -138,12 +133,8 @@ class QuestionProvider extends ChangeNotifier {
 }
 
 List<QuestionModel> convertQuestionsToModel(List<Question> questions) {
-  // Map to store all questions by ID
   Map<int, QuestionModel> questionMap = {};
-  // List to store root questions
   List<QuestionModel> rootQuestions = [];
-
-  // First pass: Convert all Questions to QuestionModels
   for (Question question in questions) {
     QuestionModel model = QuestionModel(
       id: question.id,
@@ -162,13 +153,11 @@ List<QuestionModel> convertQuestionsToModel(List<Question> questions) {
       questionMap[question.id!] = model;
     }
 
-    // If no parent question, add to root questions
     if (question.parentQuestion == null) {
       rootQuestions.add(model);
     }
   }
 
-  // Second pass: Assign children to their parents
   for (Question question in questions) {
     if (question.parentQuestion != null && question.id != null) {
       int parentId = question.parentQuestion!.id!;

@@ -46,13 +46,13 @@ class _OptionsWidgetState extends State<OptionsWidget> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextButton.icon(
-                        onPressed:
-                            question?.questionType?.questionType == 'MCQ' &&
+                        onPressed: (question?.questionType?.id == 1) ||
+                                (question?.questionType?.id == 5) &&
                                     provider.optionsByQuestionResponse.isSuccess
-                                ? () {
-                                    _showOptionBottomSheet(context);
-                                  }
-                                : null,
+                            ? () {
+                                _showOptionBottomSheet(context);
+                              }
+                            : null,
                         icon: Icon(Icons.add),
                         label: Text('Add Option'),
                         style: TextButton.styleFrom(
@@ -63,16 +63,12 @@ class _OptionsWidgetState extends State<OptionsWidget> {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      if (question?.questionType?.questionType == 'MCQ' &&
-                          provider.optionsByQuestionResponse.isSuccess)
+                      if ((question?.questionType?.id == 1) ||
+                          (question?.questionType?.id == 5) &&
+                              provider.optionsByQuestionResponse.isSuccess)
                         TextButton.icon(
-                          onPressed: question?.questionType?.questionType ==
-                                      'MCQ' &&
-                                  provider.optionsByQuestionResponse.isSuccess
-                              ? () {
-                                  _showTemplateSelectionBottomSheet(context);
-                                }
-                              : null,
+                          onPressed: () =>
+                              _showTemplateSelectionBottomSheet(context),
                           icon: Icon(Icons.list_alt_outlined),
                           label: Text('Use Template'),
                           style: TextButton.styleFrom(

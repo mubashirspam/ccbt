@@ -327,10 +327,11 @@ class _QuestionWidgetState extends State<QuestionWidget> {
     final questionController = TextEditingController(text: question?.text);
     String selectedQuestionType = question?.questionType?.questionType ?? 'MCQ';
 
-    final questionTypes = [
-      {'id': 1, 'questionType': 'MCQ'},
-      {'id': 2, 'questionType': 'ParentQuestion'},
-      {'id': 3, 'questionType': 'LongAnswer'},
+    final List<QuestionType> questionTypes = [
+      QuestionType(id: 1, questionType: 'MCQ'),
+      QuestionType(id: 2, questionType: 'ParentQuestion'),
+      QuestionType(id: 3, questionType: 'LongAnswer'),
+      QuestionType(id: 5, questionType: 'MSQ'),
     ];
 
     return showModalBottomSheet(
@@ -407,8 +408,8 @@ class _QuestionWidgetState extends State<QuestionWidget> {
                           ),
                           items: questionTypes.map((type) {
                             return DropdownMenuItem<String>(
-                              value: type['questionType'].toString(),
-                              child: Text(type['questionType']!.toString()),
+                              value: type.questionType,
+                              child: Text(type.questionType.toString()),
                             );
                           }).toList(),
                           onChanged: (value) {
@@ -461,9 +462,8 @@ class _QuestionWidgetState extends State<QuestionWidget> {
                                               ),
                                         questionType: QuestionType(
                                           id: questionTypes.firstWhere((type) =>
-                                                  type['questionType'] ==
-                                                  selectedQuestionType)['id']
-                                              as int,
+                                                  type.questionType ==
+                                                  selectedQuestionType).id,
                                           questionType: selectedQuestionType,
                                         ),
                                       ),
@@ -483,9 +483,8 @@ class _QuestionWidgetState extends State<QuestionWidget> {
                                               ),
                                         questionType: QuestionType(
                                           id: questionTypes.firstWhere((type) =>
-                                                  type['questionType'] ==
-                                                  selectedQuestionType)['id']
-                                              as int,
+                                                  type.questionType ==
+                                                  selectedQuestionType).id,
                                           questionType: selectedQuestionType,
                                         ),
                                       ),
