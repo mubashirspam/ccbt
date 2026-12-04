@@ -1,6 +1,6 @@
 import 'package:ccbt_survey/provider/option_template_provider.dart';
 import 'package:ccbt_survey/utils/environment_config.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:provider/provider.dart';
 import 'provider/provider.dart';
@@ -12,7 +12,7 @@ void main() {
   
   // Initialize environment configuration for production
   EnvironmentConfig.initialize(
-    environment: Environment.development,
+    environment: Environment.production,
   );
   
   initializeApp();

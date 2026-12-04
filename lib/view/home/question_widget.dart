@@ -3,7 +3,7 @@ import 'dart:developer';
 import 'package:ccbt_survey/provider/answer_option_provider.dart';
 import 'package:ccbt_survey/view/widgets/button_widget.dart';
 import 'package:ccbt_survey/view/widgets/textfield_widget.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import '../../provider/question_provider.dart';
 import '../../model/model.dart';
@@ -401,7 +401,7 @@ class _QuestionWidgetState extends State<QuestionWidget> {
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: DropdownButtonHideUnderline(
                         child: DropdownButtonFormField<String>(
-                          value: selectedQuestionType,
+                          initialValue: selectedQuestionType,
                           decoration: const InputDecoration(
                             border: InputBorder.none,
                             labelText: 'Question Type',

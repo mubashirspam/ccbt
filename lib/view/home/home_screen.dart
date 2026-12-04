@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../utils/environment_config.dart';
 import '../templates/template_screen.dart';
 import '../users/user_management_screen.dart';

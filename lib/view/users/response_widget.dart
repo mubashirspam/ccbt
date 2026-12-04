@@ -1,5 +1,5 @@
 import 'package:ccbt_survey/view/widgets/widgets.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -322,7 +322,7 @@ class _ResponseWidgetState extends State<ResponseWidget> {
                         ),
                         isExpanded: true, // This prevents overflow
                         icon: const Icon(Icons.arrow_drop_down),
-                        value: selectedSurveyId,
+                        initialValue: selectedSurveyId,
                         items: surveyProvider.allSurveysResponse.data!
                             .map((survey) {
                           return DropdownMenuItem<int>(
