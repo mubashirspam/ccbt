@@ -49,14 +49,14 @@ class _HomeScreenState extends State<HomeScreen> {
                             fontSize: 18, fontWeight: FontWeight.bold),
                       ),
                       if (EnvironmentConfig.environment ==
-                          Environment.development)
+                          Environment.staging)
                         Chip(
                             backgroundColor: Colors.red,
                             shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(50),
                                 side: BorderSide.none),
                             label: Text(
-                              "DEV MODE",
+                              "STAGING",
                               style: const TextStyle(
                                   fontSize: 12,
                                   color: Colors.white,

@@ -12,7 +12,7 @@ class AppInitializer {
     // Set the environment
     final environment = isProduction 
         ? Environment.production 
-        : Environment.development;
+        : Environment.staging;
     
     // Initialize environment configuration
     EnvironmentConfig.initialize(

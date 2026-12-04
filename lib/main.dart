@@ -10,10 +10,8 @@ void main() {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
   FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
   
-  // Initialize environment configuration for production
-  EnvironmentConfig.initialize(
-    environment: Environment.production,
-  );
+  // Environment comes from APP_ENV (--dart-define / --dart-define-from-file).
+  EnvironmentConfig.initialize();
   
   initializeApp();
   runApp(const MyApp());
@@ -40,7 +38,7 @@ class MyApp extends StatelessWidget {
         ],
         child: MaterialApp(
           title: 'Autographa Survey Dashboard',
-          debugShowCheckedModeBanner: EnvironmentConfig.isDevelopment,
+          debugShowCheckedModeBanner: EnvironmentConfig.isStaging,
           onGenerateRoute: (settings) {
             final route = settings.name;
             final builder = routes[route];

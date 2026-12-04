@@ -1,0 +1,38 @@
+{
+  // The first configuration is the default one used by F5.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Staging (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "args": ["--dart-define-from-file=.env.staging"]
+    },
+    {
+      "name": "Production (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "debug",
+      "args": ["--dart-define-from-file=.env.production"]
+    },
+    {
+      "name": "Staging (profile)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "args": ["--dart-define-from-file=.env.staging"]
+    },
+    {
+      "name": "Production (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "args": ["--dart-define-from-file=.env.production"]
+    }
+  ]
+}
