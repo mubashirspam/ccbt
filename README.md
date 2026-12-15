@@ -22,18 +22,11 @@ Without any defines the app defaults to **staging**.
   flutter run --dart-define-from-file=.env.production
   ```
 
-## Deploy to Vercel (web)
+## Deploy (web, AWS Amplify)
 
-`vercel.json` runs `scripts/vercel-build.sh`, which installs Flutter, builds
-`build/web`, and serves it as a single-page app.
+Pushing to `main` deploys https://adminsurvey.autographa.org (production).
+Pushing to `staging` deploys https://staging.adminsurvey.autographa.org.
 
-Environment variables (Project → Settings → Environment Variables):
-
-| Key            | Production (`main`)                     | Preview (`staging` branch)                     |
-|----------------|-----------------------------------------|------------------------------------------------|
-| `APP_ENV`      | `production`                            | `staging`                                      |
-| `API_BASE_URL` | `https://backend.autographa.io/survey`  | `https://backend.staging.autographa.io/survey` |
-
-Both are optional: if `APP_ENV` is unset, production deployments build
-production and everything else builds staging; if `API_BASE_URL` is unset the
-value from `.env.<APP_ENV>` is used.
+`amplify.yml` runs `scripts/build_web.sh`, which installs Flutter and builds
+`build/web` with `.env.production` (`main`) or `.env.staging` (any other branch).
+Setup steps: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).

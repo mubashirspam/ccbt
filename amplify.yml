@@ -1,0 +1,14 @@
+# AWS Amplify build settings. All build logic lives in scripts/build_web.sh.
+# Setup steps (env vars, rewrite rule, domains): see docs/DEPLOYMENT.md.
+version: 1
+frontend:
+  phases:
+    build:
+      commands:
+        - bash scripts/build_web.sh
+  artifacts:
+    baseDirectory: build/web
+    files:
+      - '**/*'
+  cache:
+    paths: []
