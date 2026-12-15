@@ -94,7 +94,10 @@ class ParticipantProvider extends ChangeNotifier {
     if (_currentParticipantResponse.isSuccess) {
       // Clear cache since data has changed
       _loadedPages.clear();
-      await fetchAllParticipantsWithPagination(isRefresh: true);
+      await Future.wait([
+        fetchAllParticipantsWithPagination(isRefresh: true),
+        fetchAllParticipants(isRefresh: true),
+      ]);
     }
     notifyListeners();
   }
@@ -108,7 +111,10 @@ class ParticipantProvider extends ChangeNotifier {
     if (_currentParticipantResponse.isSuccess) {
       // Clear cache since data has changed
       _loadedPages.clear();
-      await fetchAllParticipantsWithPagination(isRefresh: true);
+      await Future.wait([
+        fetchAllParticipantsWithPagination(isRefresh: true),
+        fetchAllParticipants(isRefresh: true),
+      ]);
     }
     notifyListeners();
   }
@@ -121,8 +127,10 @@ class ParticipantProvider extends ChangeNotifier {
     if (_currentParticipantResponse.isSuccess) {
       // Clear cache since data has changed
       _loadedPages.clear();
-      await fetchAllParticipantsWithPagination(isRefresh: true);
-      
+      await Future.wait([
+        fetchAllParticipantsWithPagination(isRefresh: true),
+        fetchAllParticipants(isRefresh: true),
+      ]);
     }
     notifyListeners();
   }
@@ -195,7 +203,6 @@ class ParticipantProvider extends ChangeNotifier {
     // If not in cache, fetch from API
     final nextPageResponse =
         await _repository.getAllParticipantsWithPagination(page);
-
 
     if (nextPageResponse.isSuccess && nextPageResponse.data != null) {
       // Cache the loaded page

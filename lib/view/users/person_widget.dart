@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:ccbt_survey/model/model.dart';
 import 'package:ccbt_survey/provider/participant_provider.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,163 +17,173 @@ class PersonWidget extends StatefulWidget {
 }
 
 class _PersonWidgetState extends State<PersonWidget> {
+  final TextEditingController _searchController = TextEditingController();
+  String _query = '';
   int _currentPage = 0;
+  int _pageSize = 10;
 
   @override
   void initState() {
     super.initState();
-    Future.microtask(
-        () => context.read<PersonProvider>().fetchAllPersonsWithPagination());
+    Future.microtask(() {
+      if (mounted) context.read<PersonProvider>().fetchAllPersons();
+    });
   }
 
-  Future<void> _loadPage(int page) async {
-    if (page < 0) return;
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
-    final provider = Provider.of<PersonProvider>(context, listen: false);
-    final pagination = provider.allPersonsWithPaginationResponse.data;
-
-    if (pagination != null && page < (pagination.totalPages ?? 0)) {
-      await provider.fetchPageOfPersons(page);
-    }
+  List<Person> _filter(List<Person> persons) {
+    if (_query.isEmpty) return persons;
+    return persons.where((p) {
+      final name = '${p.firstName ?? ''} ${p.lastName ?? ''}'.toLowerCase();
+      return name.contains(_query) ||
+          (p.email ?? '').toLowerCase().contains(_query) ||
+          (p.phone ?? '').toLowerCase().contains(_query) ||
+          '${p.id ?? ''}' == _query;
+    }).toList();
   }
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<PersonProvider>().fetchAllPersonsWithPagination();
-    });
-
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16).copyWith(bottom: 0),
+          padding: const EdgeInsets.all(16).copyWith(bottom: 8),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Text(
                 "People",
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
-              // TextButton.icon(
-              //   onPressed: () {
-              //     _showPersonBottomSheet(context);
-              //   },
-              //   label: const Text('Add Person'),
-              //   icon: const Icon(Icons.add),
-              //   style: IconButton.styleFrom(
-              //     backgroundColor:
-              //         Theme.of(context).colorScheme.primaryContainer,
-              //     foregroundColor:
-              //         Theme.of(context).colorScheme.onPrimaryContainer,
-              //   ),
-              // ),
+              const SizedBox(width: 8),
+              Consumer<PersonProvider>(
+                builder: (context, provider, _) {
+                  final total = provider.allPersonsResponse.data?.length;
+                  if (total == null) return const SizedBox.shrink();
+                  return _CountBadge(count: total);
+                },
+              ),
+              const Spacer(),
+              IconButton(
+                tooltip: 'Refresh',
+                icon: const Icon(Icons.refresh, size: 20),
+                onPressed: () => context
+                    .read<PersonProvider>()
+                    .fetchAllPersons(isRefresh: true),
+              ),
             ],
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: SearchFieldWidget(
+            controller: _searchController,
+            hintText: 'Search name, email or phone',
+            onChanged: (value) => setState(() {
+              _query = value.trim().toLowerCase();
+              _currentPage = 0;
+            }),
           ),
         ),
         Expanded(
           child: Consumer<PersonProvider>(
             builder: (context, provider, child) {
-              if (provider.allPersonsWithPaginationResponse.isLoading &&
-                  _currentPage == 0) {
+              final response = provider.allPersonsResponse;
+              if (response.isLoading || response.isIdle) {
                 return const Center(child: CircularProgressIndicator());
-              } else if (provider.allPersonsWithPaginationResponse.isError) {
+              } else if (response.isError) {
                 return Center(
-                    child: Text(
-                        provider.allPersonsWithPaginationResponse.error ??
-                            'Error loading people'));
-              } else if (provider.allPersonsWithPaginationResponse.data?.content
-                      ?.isEmpty ??
-                  true) {
-                return const Center(child: Text('No people found'));
+                    child: Text(response.error ?? 'Error loading people'));
               }
 
-              final persons =
-                  provider.allPersonsWithPaginationResponse.data!.content!;
+              final filtered = _filter(response.data ?? []);
+              final totalPages =
+                  math.max(1, (filtered.length / _pageSize).ceil());
+              final page = math.min(_currentPage, totalPages - 1);
+              final start = page * _pageSize;
+              final persons = filtered.sublist(
+                  start, math.min(start + _pageSize, filtered.length));
 
-              return RefreshIndicator(
-                onRefresh: () async {
-                  _currentPage = 0;
-                  await provider.fetchAllPersonsWithPagination(isRefresh: true);
-                },
-                child: ListView.builder(
-                  padding: const EdgeInsets.all(16),
-                  itemCount: persons.length,
-                  itemBuilder: (context, index) {
-                    final person = persons[index];
-                    return Card(
-                      elevation: 0,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                        side: BorderSide(
-                          color: provider.selectedPersonId == person.id
-                              ? Theme.of(context).colorScheme.primary
-                              : Theme.of(context).colorScheme.primaryContainer,
-                        ),
-                      ),
-                      color: provider.selectedPersonId == person.id
-                          ? Theme.of(context).colorScheme.primaryContainer
-                          : Theme.of(context).colorScheme.surfaceContainerLow,
-                      margin: const EdgeInsets.only(bottom: 16),
-                      child: ListTile(
-                        onTap: () {
-                          provider.selectPerson(person.id!);
-                          context
-                              .read<ParticipantProvider>()
-                              .fetchParticipantsByPerson(person.id!,
-                                  isRefresh: true);
-                        },
-                        title: Text(
-                            '${person.firstName ?? ''} ${person.lastName ?? ''}'),
-                        subtitle: Text(person.email ?? ''),
-                        trailing: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            IconButton(
-                              icon: const Icon(Icons.edit),
-                              onPressed: () {
-                                _showPersonBottomSheet(context, person: person);
-                              },
+              return Column(
+                children: [
+                  Expanded(
+                    child: persons.isEmpty
+                        ? Center(
+                            child: Text(_query.isEmpty
+                                ? 'No people found'
+                                : 'No people match "$_query"'))
+                        : RefreshIndicator(
+                            onRefresh: () =>
+                                provider.fetchAllPersons(isRefresh: true),
+                            child: ListView.builder(
+                              padding: const EdgeInsets.all(16),
+                              itemCount: persons.length,
+                              itemBuilder: (context, index) => _buildPersonCard(
+                                  context, provider, persons[index]),
                             ),
-                            // IconButton(
-                            //   icon: const Icon(Icons.delete),
-                            //   onPressed: () {
-                            //     _showDeleteConfirmation(
-                            //         context, person.id!, _currentPage);
-                            //   },
-                            // ),
-                          ],
-                        ),
-                      ),
-                    );
-                  },
-                ),
+                          ),
+                  ),
+                  PaginationWidget(
+                    currentPage: page,
+                    totalPages: totalPages,
+                    totalItems: filtered.length,
+                    pageSize: _pageSize,
+                    loadPage: (p) => setState(() => _currentPage = p),
+                    onPageSizeChanged: (size) => setState(() {
+                      _pageSize = size;
+                      _currentPage = 0;
+                    }),
+                  ),
+                ],
               );
             },
           ),
         ),
-
-        // add pagination element
-        Consumer<PersonProvider>(
-          builder: (context, provider, child) {
-            // if (!provider.allPersonsWithPaginationResponse.isSuccess) {
-            //   return const SizedBox.shrink();
-            // }
-
-            final pagination = provider.allPersonsWithPaginationResponse.data;
-            // if (pagination == null) return const SizedBox.shrink();
-
-            final totalPages = pagination?.totalPages ?? 0;
-            final currentPage = pagination?.number ?? 0;
-            _currentPage = currentPage;
-
-            return PaginationWidget(
-              currentPage: currentPage,
-              totalPages: totalPages,
-              loadPage: _loadPage,
-            );
-          },
-        ),
       ],
+    );
+  }
+
+  Widget _buildPersonCard(
+      BuildContext context, PersonProvider provider, Person person) {
+    final colors = Theme.of(context).colorScheme;
+    final selected = provider.selectedPersonId == person.id;
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(
+          color: selected ? colors.primary : colors.primaryContainer,
+        ),
+      ),
+      color: selected ? colors.primaryContainer : colors.surfaceContainerLow,
+      margin: const EdgeInsets.only(bottom: 12),
+      child: ListTile(
+        onTap: () {
+          provider.selectPerson(person.id!);
+          context
+              .read<ParticipantProvider>()
+              .fetchParticipantsByPerson(person.id!, isRefresh: true);
+        },
+        title: Text(
+          '${person.firstName ?? ''} ${person.lastName ?? ''}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          person.email ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        trailing: IconButton(
+          icon: const Icon(Icons.edit),
+          tooltip: 'Edit',
+          onPressed: () => _showPersonBottomSheet(context, person: person),
+        ),
+      ),
     );
   }
 
@@ -332,6 +344,25 @@ class _PersonWidgetState extends State<PersonWidget> {
           ),
         );
       },
+    );
+  }
+}
+
+class _CountBadge extends StatelessWidget {
+  final int count;
+  const _CountBadge({required this.count});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      decoration: BoxDecoration(
+        color: colors.primaryContainer,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Text('$count',
+          style: TextStyle(fontSize: 12, color: colors.onPrimaryContainer)),
     );
   }
 }

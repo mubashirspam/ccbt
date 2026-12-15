@@ -21,7 +21,8 @@ class SurveyProvider extends ChangeNotifier {
   Survey? get currentSurvey => _surveyResponse.data;
 
   int _selectedSurveyId = 0;
-  Survey? get selectedSurvey => _allSurveysResponse.data?.firstWhere((survey) => survey.id == _selectedSurveyId);
+  Survey? get selectedSurvey => _allSurveysResponse.data
+      ?.firstWhere((survey) => survey.id == _selectedSurveyId);
   int get selectedSurveyId => _selectedSurveyId;
   set selectedSurveyId(int id) {
     _selectedSurveyId = id;
@@ -38,7 +39,8 @@ class SurveyProvider extends ChangeNotifier {
   Future<void> duplicateSurvey(String surveyId, String name) async {
     _duplicateSurveyResponse = ApiResponse.loading();
     notifyListeners();
-    _duplicateSurveyResponse = await _repository.duplicateSurvey(surveyId, name);
+    _duplicateSurveyResponse =
+        await _repository.duplicateSurvey(surveyId, name);
     fetchAllSurveys(isRefresh: true);
     notifyListeners();
   }

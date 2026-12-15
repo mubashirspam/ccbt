@@ -56,7 +56,7 @@ class OptionTemplateProvider extends ChangeNotifier {
     _currentTemplateResponse =
         await _repository.createAnswerOptionTemplate(template);
     notifyListeners();
-    if(_currentTemplateResponse.isSuccess){
+    if (_currentTemplateResponse.isSuccess) {
       return _currentTemplateResponse.data?.data['id'];
     }
     return null;

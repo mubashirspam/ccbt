@@ -82,28 +82,35 @@ class TextFieldWidget extends StatelessWidget {
         hintText: hintText,
         prefixIcon: prefixIcon,
         suffixIcon: suffixIcon,
-        labelStyle: labelStyle ?? TextStyle(color: theme.primaryColor, fontSize: 16),
+        labelStyle:
+            labelStyle ?? TextStyle(color: theme.primaryColor, fontSize: 16),
         hintStyle: hintStyle ?? TextStyle(color: theme.hintColor, fontSize: 14),
-        contentPadding: contentPadding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        contentPadding: contentPadding ??
+            const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         border: OutlineInputBorder(
           borderRadius: defaultBorderRadius,
-          borderSide: BorderSide(color: defaultBorderColor, width: defaultBorderWidth),
+          borderSide:
+              BorderSide(color: defaultBorderColor, width: defaultBorderWidth),
         ),
         enabledBorder: OutlineInputBorder(
           borderRadius: defaultBorderRadius,
-          borderSide: BorderSide(color: defaultBorderColor, width: defaultBorderWidth),
+          borderSide:
+              BorderSide(color: defaultBorderColor, width: defaultBorderWidth),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: defaultBorderRadius,
-          borderSide: BorderSide(color: defaultBorderColor, width: defaultBorderWidth * 2),
+          borderSide: BorderSide(
+              color: defaultBorderColor, width: defaultBorderWidth * 2),
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: defaultBorderRadius,
-          borderSide: BorderSide(color: theme.colorScheme.error, width: defaultBorderWidth),
+          borderSide: BorderSide(
+              color: theme.colorScheme.error, width: defaultBorderWidth),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: defaultBorderRadius,
-          borderSide: BorderSide(color: theme.colorScheme.error, width: defaultBorderWidth * 2),
+          borderSide: BorderSide(
+              color: theme.colorScheme.error, width: defaultBorderWidth * 2),
         ),
       ),
     );
